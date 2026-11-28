@@ -19,7 +19,7 @@ export interface InquiryRecord {
   phone: string;
   website: string;
   service: string;
-  currency: 'USD' | 'INR';
+  currency: 'USD' | 'INR' | 'AED' | 'GBP';
   budget: string;
   goals: string;
   status: InquiryStatus;
@@ -117,6 +117,13 @@ export interface SiteSettings {
 
   // SaaS Software Suite (CRM & ERP)
   saasProducts: SaasProductItem[];
+
+  // Growth Integrations (WhatsApp, Call Booking, GA4 & Search Console)
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  bookingUrl?: string;
+  gaMeasurementId?: string;
+  googleSiteVerification?: string;
 }
 
 export interface CmsState {
@@ -177,7 +184,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   advisoryEmail: 'advisory@veralica.com',
   advisoryPhone: '+1 (800) 837-2542',
   officeAddress: 'One World Trade Center, Suite 8500, New York, NY 10007',
-  serviceRegions: 'Serving clients across North America, India, EMEA & APAC (USD / INR)',
+  serviceRegions: 'Serving clients across India, USA, UAE & UK (INR / USD / AED / GBP)',
 
   seoTitle: 'VERALICA — Digital Marketing, Brand Strategy & Growth',
   seoDescription:
@@ -217,6 +224,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       ],
     },
   ],
+  whatsappNumber: '',
+  whatsappMessage: 'Hi Veralica team, I would like to discuss a growth strategy for my business.',
+  bookingUrl: '',
+  gaMeasurementId: '',
+  googleSiteVerification: '',
 };
 
 export const DEFAULT_CMS_STATE: CmsState = {

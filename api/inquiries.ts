@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import { del, get, list, put } from '@vercel/blob';
 import { jsonResponse, verifyAdminCookie } from './_auth.js';
 
 const INQUIRY_PREFIX = 'inquiries/';
 const ALLOWED_STATUSES = new Set(['New', 'In Review', 'Contacted', 'Archived']);
+const ALLOWED_CURRENCIES = new Set(['USD', 'INR', 'AED', 'GBP']);
 
 function sanitizeUrl(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -157,6 +159,45 @@ async function sendInquiryEmails(record: InquiryPayload, origin: string): Promis
   return { clientEmailSent, teamEmailSent };
 }
 
+/**
+ * Optionally forwards every new website inquiry to Veralica CRM (or any webhook)
+ * when CRM_WEBHOOK_URL is configured in Vercel Environment Variables.
+ */
+async function forwardLeadToCrm(record: InquiryPayload): Promise<boolean> {
+  const webhookUrl = sanitizeUrl(process.env.CRM_WEBHOOK_URL || '');
+  if (!webhookUrl) return false;
+
+  const bodyStr = JSON.stringify({
+    event: 'inquiry.created',
+    source: 'veralica-website',
+    lead: record,
+  });
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'User-Agent': 'Veralica-Website-Webhook/1.0',
+  };
+
+  const secret = (process.env.CRM_WEBHOOK_SECRET || '').trim();
+  if (secret) {
+    headers['X-Veralica-Signature'] = crypto
+      .createHmac('sha256', secret)
+      .update(bodyStr)
+      .digest('hex');
+  }
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers,
+      body: bodyStr,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   let body: Record<string, unknown>;
   try {
@@ -171,7 +212,10 @@ export async function POST(request: Request): Promise<Response> {
   const phone = cleanStr(body.phone, 40);
   const website = sanitizeUrl(body.website);
   const service = cleanStr(body.service, 120);
-  const currency = body.currency === 'INR' ? 'INR' : 'USD';
+  const currency =
+    typeof body.currency === 'string' && ALLOWED_CURRENCIES.has(body.currency)
+      ? body.currency
+      : 'USD';
   const budget = cleanStr(body.budget, 80);
   const goals = cleanStr(body.goals, 2000);
 
@@ -204,9 +248,12 @@ export async function POST(request: Request): Promise<Response> {
   });
 
   const origin = new URL(request.url).origin;
-  const emailStatus = await sendInquiryEmails(record, origin);
+  const [emailStatus, crmSynced] = await Promise.all([
+    sendInquiryEmails(record, origin),
+    forwardLeadToCrm(record),
+  ]);
 
-  return jsonResponse({ ok: true, inquiry: record, emailStatus }, 201);
+  return jsonResponse({ ok: true, inquiry: record, emailStatus, crmSynced }, 201);
 }
 
 export async function GET(request: Request): Promise<Response> {

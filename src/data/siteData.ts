@@ -554,6 +554,20 @@ export const BUDGET_OPTIONS = {
     '₹2,50,000 – ₹5,00,000 / month',
     '₹5,00,000+ / month (Enterprise)',
   ],
+  AED: [
+    'Under AED 10,000 / month',
+    'AED 10,000 – 20,000 / month',
+    'AED 20,000 – 40,000 / month',
+    'AED 40,000 – 90,000 / month',
+    'AED 90,000+ / month (Enterprise)',
+  ],
+  GBP: [
+    'Under £2,000 / month',
+    '£2,000 – £4,000 / month',
+    '£4,000 – £8,000 / month',
+    '£8,000 – £20,000 / month',
+    '£20,000+ / month (Enterprise)',
+  ],
 } as const;
 
 export const SOCIAL_LINKS = [

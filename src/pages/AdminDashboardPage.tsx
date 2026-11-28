@@ -1375,6 +1375,87 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
             <section className="rounded-2xl border border-[#011F4B]/10 bg-white p-6 space-y-4">
               <h2 className="font-display text-base font-bold text-[#011F4B]">
+                Growth Integrations (WhatsApp, Call Booking, GA4 &amp; Search Console)
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75 mb-1.5">
+                    WhatsApp Number (with country code)
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.whatsappNumber || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, whatsappNumber: e.target.value })
+                    }
+                    placeholder="+91 98765 43210 (leave blank to hide)"
+                    className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75 mb-1.5">
+                    Strategy Call Booking URL (Calendly / Cal.com)
+                  </label>
+                  <input
+                    type="url"
+                    value={settingsDraft.bookingUrl || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, bookingUrl: e.target.value })
+                    }
+                    placeholder="https://cal.com/veralica/strategy"
+                    className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2 text-sm"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75 mb-1.5">
+                    Default WhatsApp Pre-Filled Message
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.whatsappMessage || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, whatsappMessage: e.target.value })
+                    }
+                    placeholder="Hi Veralica team, I would like to discuss a growth strategy..."
+                    className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75 mb-1.5">
+                    Google Analytics 4 ID (GA4)
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.gaMeasurementId || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, gaMeasurementId: e.target.value })
+                    }
+                    placeholder="G-XXXXXXXXXX"
+                    className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2 font-mono text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75 mb-1.5">
+                    Google Search Console Verification Token
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsDraft.googleSiteVerification || ''}
+                    onChange={(e) =>
+                      setSettingsDraft({
+                        ...settingsDraft,
+                        googleSiteVerification: e.target.value,
+                      })
+                    }
+                    placeholder="HTML tag content value from Search Console"
+                    className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2 font-mono text-sm"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-[#011F4B]/10 bg-white p-6 space-y-4">
+              <h2 className="font-display text-base font-bold text-[#011F4B]">
                 Connected SaaS Software (CRM &amp; ERP)
               </h2>
               <p className="text-xs text-[#011F4B]/65">
@@ -1541,6 +1622,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <li>RESEND_API_KEY — Resend API key (enables instant client auto-reply &amp; team lead alerts)</li>
                   <li>EMAIL_FROM — sender address (e.g. Veralica Advisory &lt;advisory@yourdomain.com&gt;)</li>
                   <li>NOTIFY_EMAIL — team email receiving instant lead alerts</li>
+                  <li>CRM_WEBHOOK_URL — optional Veralica CRM endpoint to auto-sync website leads</li>
+                  <li>CRM_WEBHOOK_SECRET — optional HMAC-SHA256 secret for X-Veralica-Signature</li>
                 </ul>
               </div>
             </div>

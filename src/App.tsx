@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
 import { CookieBanner } from './components/CookieBanner';
+import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { LegalModal } from './components/LegalModal';
 import { InsightReaderModal } from './components/InsightReaderModal';
 import { HomePage } from './pages/HomePage';
@@ -123,6 +124,49 @@ export const App: React.FC = () => {
       active = false;
     };
   }, [adminEmail]);
+
+  // Inject Google Search Console verification tag & GA4 when configured in Admin Panel
+  useEffect(() => {
+    const token = (cms.settings.googleSiteVerification || '').trim();
+    const existing = document.querySelector<HTMLMetaElement>(
+      'meta[name="google-site-verification"]',
+    );
+    if (token) {
+      if (existing) {
+        existing.setAttribute('content', token);
+      } else {
+        const meta = document.createElement('meta');
+        meta.name = 'google-site-verification';
+        meta.content = token;
+        document.head.appendChild(meta);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }, [cms.settings.googleSiteVerification]);
+
+  useEffect(() => {
+    const gaId = (cms.settings.gaMeasurementId || '').trim().toUpperCase();
+    if (!/^G-[A-Z0-9]{6,15}$/.test(gaId)) return;
+    if (document.getElementById('veralica-ga4-script')) return;
+
+    const script = document.createElement('script');
+    script.id = 'veralica-ga4-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+
+    const w = window as unknown as {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function gtag(...args: unknown[]) {
+      w.dataLayer?.push(args);
+    };
+    w.gtag('js', new Date());
+    w.gtag('config', gaId, { anonymize_ip: true });
+  }, [cms.settings.gaMeasurementId]);
 
   useEffect(() => {
     // Dedicated blog, service & regional location pages manage their own SEO tags & JSON-LD
@@ -370,6 +414,7 @@ export const App: React.FC = () => {
       <ConsultationModal
         open={contactOpen}
         presetService={presetService}
+        bookingUrl={cms.settings.bookingUrl}
         onClose={() => setContactOpen(false)}
         onSubmitInquiry={handleSubmitInquiry}
       />
@@ -381,6 +426,11 @@ export const App: React.FC = () => {
       />
 
       <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+
+      <WhatsAppWidget
+        phoneNumber={cms.settings.whatsappNumber}
+        defaultMessage={cms.settings.whatsappMessage}
+      />
 
       <CookieBanner />
     </div>

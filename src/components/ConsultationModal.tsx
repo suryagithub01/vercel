@@ -1,20 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Globe, Send, X } from 'lucide-react';
+import { Calendar, CheckCircle2, Globe, Send, X } from 'lucide-react';
 import { BUDGET_OPTIONS, SERVICES } from '../data/siteData';
 import { InquiryRecord, sanitizeUrl } from '../store/cmsStore';
 
 interface ConsultationModalProps {
   open: boolean;
   presetService?: string;
+  bookingUrl?: string;
   onClose: () => void;
   onSubmitInquiry?: (inquiry: Omit<InquiryRecord, 'id' | 'status' | 'createdAt'>) => void;
 }
 
-type Currency = 'USD' | 'INR';
+type Currency = 'USD' | 'INR' | 'AED' | 'GBP';
+
+const CURRENCY_LABELS: Record<Currency, string> = {
+  USD: 'USD ($)',
+  INR: 'INR (₹)',
+  AED: 'AED',
+  GBP: 'GBP (£)',
+};
+
+const PHONE_PLACEHOLDERS: Record<Currency, string> = {
+  USD: '+1 (555) 234-5678',
+  INR: '+91 98765 43210',
+  AED: '+971 50 123 4567',
+  GBP: '+44 20 7946 0958',
+};
 
 export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   open,
   presetService,
+  bookingUrl,
   onClose,
   onSubmitInquiry,
 }) => {
@@ -159,7 +175,18 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 <span className="font-semibold text-[#011F4B]">{email}</span>. A senior partner
                 from our team will call or contact you within 24 hours.
               </p>
-              <div className="pt-3">
+              <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
+                {bookingUrl && sanitizeUrl(bookingUrl) && (
+                  <a
+                    href={sanitizeUrl(bookingUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#06C1A6] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#011F4B] transition-colors hover:bg-[#19d6ba]"
+                  >
+                    <Calendar className="h-4 w-4" />
+                    <span>Book 15-Min Call Now</span>
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={resetAndClose}
@@ -198,19 +225,19 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                   <Globe className="h-4 w-4 text-[#06C1A6]" />
                   <span>Preferred Budget Currency</span>
                 </div>
-                <div className="inline-flex rounded-lg bg-white p-0.5 border border-[#011F4B]/10">
-                  {(['USD', 'INR'] as const).map((curr) => (
+                <div className="inline-flex flex-wrap rounded-lg bg-white p-0.5 border border-[#011F4B]/10">
+                  {(['USD', 'INR', 'AED', 'GBP'] as const).map((curr) => (
                     <button
                       key={curr}
                       type="button"
                       onClick={() => setCurrency(curr)}
-                      className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         currency === curr
                           ? 'bg-[#011F4B] text-white'
                           : 'text-[#011F4B]/65 hover:text-[#011F4B]'
                       }`}
                     >
-                      {curr === 'USD' ? 'USD ($)' : 'INR (₹)'}
+                      {CURRENCY_LABELS[curr]}
                     </button>
                   ))}
                 </div>
@@ -267,9 +294,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder={
-                      currency === 'INR' ? '+91 98765 43210' : '+1 (555) 234-5678'
-                    }
+                    placeholder={PHONE_PLACEHOLDERS[currency]}
                     className="w-full rounded-lg border border-[#011F4B]/15 bg-white px-3.5 py-2.5 text-sm text-[#011F4B] placeholder:text-[#011F4B]/35 focus:border-[#06C1A6] focus:outline-none focus:ring-2 focus:ring-[#06C1A6]/20"
                   />
                 </div>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /cms-login
+Disallow: /api/
+
+Sitemap: https://veralica.vercel.app/sitemap.xml

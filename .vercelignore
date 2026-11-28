@@ -1,0 +1,7 @@
+node_modules
+dist
+netlify
+netlify.toml
+scripts
+.env.local
+tsconfig.tsbuildinfo

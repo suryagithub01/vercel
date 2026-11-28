@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#011F4B"/>
+      <stop offset="60%" stop-color="#0A2E5C"/>
+      <stop offset="100%" stop-color="#066B68"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g opacity="0.08" stroke="#FFFFFF" stroke-width="1">
+    <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200"/>
+    <path d="M150 0V630M300 0V630M450 0V630M600 0V630M750 0V630M900 0V630M1050 0V630"/>
+  </g>
+  <rect x="730" y="130" width="380" height="370" rx="24" fill="#FFFFFF" fill-opacity="0.06" stroke="#2AE8C8" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="772" y="182" width="160" height="16" rx="8" fill="#06C1A6"/>
+  <rect x="772" y="226" width="296" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.65"/>
+  <rect x="772" y="258" width="250" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="772" y="290" width="275" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="772" y="348" width="296" height="104" rx="14" fill="#06C1A6" fill-opacity="0.16" stroke="#06C1A6" stroke-opacity="0.4"/>
+  <rect x="88" y="96" width="220" height="36" rx="18" fill="#06C1A6" fill-opacity="0.18" stroke="#06C1A6" stroke-opacity="0.5"/>
+  <text x="198" y="120" text-anchor="middle" fill="#2AE8C8" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">CONTENT STRATEGY</text>
+  <text x="88" y="255" fill="#FFFFFF" font-family="Montserrat, Arial, sans-serif" font-size="52" font-weight="800">Authority-Led</text>
+  <text x="88" y="320" fill="#2AE8C8" font-family="Montserrat, Arial, sans-serif" font-size="52" font-weight="800">Editorial Trust.</text>
+  <text x="88" y="390" fill="#FFFFFF" fill-opacity="0.72" font-family="Inter, Arial, sans-serif" font-size="22">Original insights built for Google E-E-A-T &amp; buyers.</text>
+  <rect x="88" y="495" width="96" height="5" rx="2.5" fill="#06C1A6"/>
+  <text x="88" y="545" fill="#FFFFFF" fill-opacity="0.85" font-family="Montserrat, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4">VERALICA · EDITORIAL</text>
+</svg>

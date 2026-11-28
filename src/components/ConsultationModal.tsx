@@ -152,11 +152,12 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 Advisory Brief Received
               </h3>
               <p className="mx-auto max-w-md text-sm leading-relaxed text-[#011F4B]/70">
-                Thank you, <span className="font-semibold text-[#011F4B]">{name}</span>. Our
-                strategy partners have logged your inquiry for{' '}
+                Thank you, <span className="font-semibold text-[#011F4B]">{name}</span>. We have
+                logged your inquiry for{' '}
                 <span className="font-semibold text-[#011F4B]">{service}</span> ({budget}) and
-                will respond to <span className="font-semibold text-[#011F4B]">{email}</span>{' '}
-                within one business day.
+                sent a confirmation to{' '}
+                <span className="font-semibold text-[#011F4B]">{email}</span>. A senior partner
+                from our team will call or contact you within 24 hours.
               </p>
               <div className="pt-3">
                 <button

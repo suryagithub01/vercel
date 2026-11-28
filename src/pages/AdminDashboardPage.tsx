@@ -1538,6 +1538,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <li>ADMIN_EMAIL — your corporate admin email</li>
                   <li>ADMIN_PASSWORD_HASH — SHA-256 hex digest of your password</li>
                   <li>ADMIN_SESSION_SECRET — random 64-character secret for cookie signing</li>
+                  <li>RESEND_API_KEY — Resend API key (enables instant client auto-reply &amp; team lead alerts)</li>
+                  <li>EMAIL_FROM — sender address (e.g. Veralica Advisory &lt;advisory@yourdomain.com&gt;)</li>
+                  <li>NOTIFY_EMAIL — team email receiving instant lead alerts</li>
                 </ul>
               </div>
             </div>

@@ -63,7 +63,7 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: 'Home', path: '/' },
                 { label: 'About Veralica', path: '/about' },
                 { label: 'Services', path: '/services' },
-                { label: 'Products (CRM & ERP)', path: '/products' },
+                { label: 'Products (CRM, ERP & WhatsApp)', path: '/products' },
                 { label: 'Selected Work', path: '/work' },
                 { label: 'Blog', path: '/blog' },
               ].map((link) => (

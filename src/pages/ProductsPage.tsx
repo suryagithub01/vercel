@@ -5,6 +5,7 @@ import {
   Cpu,
   ExternalLink,
   Layers,
+  MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
 import { SaasProductItem, sanitizeUrl } from '../store/cmsStore';
@@ -42,10 +43,15 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
       {/* CRM & ERP Product Cards */}
       <section className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product, idx) => {
               const safeHref = sanitizeUrl(product.url);
-              const Icon = idx === 0 ? Layers : Cpu;
+              const Icon =
+                product.id.includes('whatsapp') || idx === 2
+                  ? MessageCircle
+                  : idx === 0
+                    ? Layers
+                    : Cpu;
               return (
                 <div
                   key={product.id}

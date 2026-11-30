@@ -223,6 +223,22 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
         'Executive KPI Dashboards & Exportable Reports',
       ],
     },
+    {
+      id: 'veralica-whatsapp',
+      name: 'Veralica WhatsApp',
+      badge: 'SaaS · WhatsApp Business Automation',
+      tagline: 'Automated WhatsApp campaigns, instant lead replies, and team inbox.',
+      description:
+        'Turn WhatsApp into a high-converting revenue and support channel. Automate lead follow-ups, broadcast targeted campaigns, manage shared team conversations, and sync directly with your CRM.',
+      url: 'https://veralica-whatsapp.ai.studio/',
+      ctaLabel: 'Launch Veralica WhatsApp',
+      features: [
+        'Automated Lead Replies & Drip Follow-Ups',
+        'Targeted Broadcast Campaigns & Templates',
+        'Shared Multi-Agent WhatsApp Team Inbox',
+        'Real-Time Delivery Analytics & CRM Sync',
+      ],
+    },
   ],
   whatsappNumber: '',
   whatsappMessage: 'Hi Veralica team, I would like to discuss a growth strategy for my business.',
@@ -284,7 +300,12 @@ function mergeCmsPartial(base: CmsState, parsed: Partial<CmsState>): CmsState {
           : base.settings.socialLinks,
       saasProducts:
         Array.isArray(rawSettings.saasProducts) && rawSettings.saasProducts.length > 0
-          ? rawSettings.saasProducts
+          ? [
+              ...rawSettings.saasProducts,
+              ...DEFAULT_SITE_SETTINGS.saasProducts.filter(
+                (def) => !rawSettings.saasProducts!.some((saved) => saved.id === def.id),
+              ),
+            ]
           : base.settings.saasProducts,
     },
     services:

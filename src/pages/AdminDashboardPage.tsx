@@ -1455,12 +1455,41 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             </section>
 
             <section className="rounded-2xl border border-[#011F4B]/10 bg-white p-6 space-y-4">
-              <h2 className="font-display text-base font-bold text-[#011F4B]">
-                Connected SaaS Software (CRM &amp; ERP)
-              </h2>
-              <p className="text-xs text-[#011F4B]/65">
-                Shown on the <code>/products</code> menu page with direct launch links to your live apps.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#011F4B]">
+                    Connected SaaS Software (CRM, ERP &amp; WhatsApp)
+                  </h2>
+                  <p className="text-xs text-[#011F4B]/65">
+                    Shown on the Homepage and <code>/products</code> menu page with direct launch links.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      saasProducts: [
+                        ...settingsDraft.saasProducts,
+                        {
+                          id: `veralica-app-${Date.now()}`,
+                          name: 'New Veralica App',
+                          badge: 'SaaS · Cloud Platform',
+                          tagline: 'Short value proposition for this software.',
+                          description: 'Detailed overview of capabilities and outcomes.',
+                          url: 'https://',
+                          ctaLabel: 'Launch App',
+                          features: ['Cloud-Native Architecture', 'Real-Time Analytics'],
+                        },
+                      ],
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#011F4B]/15 px-3 py-1.5 text-xs font-semibold text-[#011F4B] hover:bg-[#F7F8FA] cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#06C1A6]" />
+                  <span>Add Product</span>
+                </button>
+              </div>
               <div className="space-y-4">
                 {settingsDraft.saasProducts.map((prod, idx) => (
                   <div

@@ -3,10 +3,12 @@ import {
   AlertCircle,
   Bold,
   CheckCircle2,
+  Code2,
   Edit3,
   ExternalLink,
   Eye,
   EyeOff,
+  FileCode2,
   HelpCircle,
   ImagePlus,
   Italic,
@@ -14,6 +16,7 @@ import {
   List,
   ListOrdered,
   Minus,
+  PlaySquare,
   Plus,
   Quote,
   Search,
@@ -554,6 +557,59 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                       className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
+                    </button>
+
+                    <span className="mx-1 h-4 w-px bg-[#011F4B]/15" />
+
+                    <button
+                      type="button"
+                      title="Code Block (```html ... ```)"
+                      onClick={() =>
+                        applyHeadingPrefix(
+                          '```html\n',
+                          '<!-- Your code snippet here -->\n<div class="cta">Hello World</div>\n```',
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-[#011F4B]/12 bg-white px-2 py-1 font-mono text-[10px] font-bold text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Code2 className="h-3.5 w-3.5 text-[#06C1A6]" />
+                      <span>Code</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="Safe HTML Block (tables, callouts, custom HTML)"
+                      onClick={() =>
+                        applyHeadingPrefix(
+                          ':::html\n',
+                          '<table>\n  <thead><tr><th>Feature</th><th>Benefit</th></tr></thead>\n  <tbody><tr><td>Automation</td><td>Saves 10+ hrs/week</td></tr></tbody>\n</table>\n:::',
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-[#011F4B]/12 bg-white px-2 py-1 font-mono text-[10px] font-bold text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <FileCode2 className="h-3.5 w-3.5 text-[#06C1A6]" />
+                      <span>HTML</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="Embed YouTube / Vimeo / Loom Video"
+                      onClick={() =>
+                        applyHeadingPrefix('[embed](', 'https://www.youtube.com/watch?v=VIDEO_ID)')
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-[#011F4B]/12 bg-white px-2 py-1 font-mono text-[10px] font-bold text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <PlaySquare className="h-3.5 w-3.5 text-[#06C1A6]" />
+                      <span>Embed</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="Insert Inline Image"
+                      onClick={() =>
+                        applyHeadingPrefix('![Image description](', 'https://...)')
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-[#011F4B]/12 bg-white px-2 py-1 font-mono text-[10px] font-bold text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5 text-[#06C1A6]" />
+                      <span>Img</span>
                     </button>
                   </div>
 

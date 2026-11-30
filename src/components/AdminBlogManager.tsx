@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Bold,
   CheckCircle2,
   Edit3,
   ExternalLink,
@@ -8,10 +9,17 @@ import {
   EyeOff,
   HelpCircle,
   ImagePlus,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
   Plus,
+  Quote,
   Search,
   Sparkles,
   Trash2,
+  Underline,
   Upload,
 } from 'lucide-react';
 import { BlogFaqItem, ManagedInsight, sanitizeUrl } from '../store/cmsStore';
@@ -21,6 +29,11 @@ import {
   getArticleSlug,
   slugify,
 } from '../utils/blogSeo';
+import {
+  evaluateReadability,
+  extractRichHeadings,
+  renderRichBlogBlock,
+} from '../utils/blogFormatter';
 
 interface AdminBlogManagerProps {
   insights: ManagedInsight[];
@@ -42,6 +55,9 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
   const [category, setCategory] = useState('Brand Strategy');
   const [excerpt, setExcerpt] = useState('');
   const [bodyText, setBodyText] = useState('');
+  const [editorMode, setEditorMode] = useState<'write' | 'preview'>('write');
+  const [sidebarTab, setSidebarTab] = useState<'seo' | 'readability' | 'outline'>('seo');
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [takeawaysText, setTakeawaysText] = useState('');
   const [faqs, setFaqs] = useState<BlogFaqItem[]>([]);
 
@@ -129,6 +145,8 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
   );
 
   const seoEval = useMemo(() => evaluateBlogSeo(draftForSeo), [draftForSeo]);
+  const readability = useMemo(() => evaluateReadability(parsedBody), [parsedBody]);
+  const outlineHeadings = useMemo(() => extractRichHeadings(parsedBody), [parsedBody]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -181,8 +199,40 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const insertSnippet = (snippet: string) => {
-    setBodyText((prev) => (prev.trim() ? `${prev.trim()}\n\n${snippet}` : snippet));
+  const wrapSelection = (before: string, after: string, fallback: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setBodyText((prev) => `${prev}${prev ? '\n\n' : ''}${before}${fallback}${after}`);
+      return;
+    }
+    const start = el.selectionStart ?? bodyText.length;
+    const end = el.selectionEnd ?? bodyText.length;
+    const selected = bodyText.slice(start, end) || fallback;
+    const next = `${bodyText.slice(0, start)}${before}${selected}${after}${bodyText.slice(end)}`;
+    setBodyText(next);
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const cursorStart = start + before.length;
+      el.setSelectionRange(cursorStart, cursorStart + selected.length);
+    });
+  };
+
+  const applyHeadingPrefix = (prefix: string, placeholder: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setBodyText((prev) => `${prev ? `${prev.trim()}\n\n` : ''}${prefix}${placeholder}`);
+      return;
+    }
+    const start = el.selectionStart ?? bodyText.length;
+    const end = el.selectionEnd ?? bodyText.length;
+    const selected = bodyText.slice(start, end).trim().replace(/^#{1,4}\s+/, '') || placeholder;
+    const padBefore = start > 0 && !bodyText.slice(0, start).endsWith('\n\n') ? '\n\n' : '';
+    const padAfter = end < bodyText.length && !bodyText.slice(end).startsWith('\n\n') ? '\n\n' : '';
+    const insertion = `${padBefore}${prefix}${selected}${padAfter}`;
+    setBodyText(`${bodyText.slice(0, start)}${insertion}${bodyText.slice(end)}`);
+    window.requestAnimationFrame(() => {
+      el.focus();
+    });
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -383,37 +433,153 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               />
             </div>
 
-            {/* Structured Body with Formatting Toolbar */}
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            {/* WordPress-Style Rich Formatting Toolbar + Write / Preview Tabs */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#011F4B]/75">
                   Full Article Body ({seoEval.wordCount} words · {readTime})
                 </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    { label: '+ H2', snippet: '## Section Heading' },
-                    { label: '+ H3', snippet: '### Subheading' },
-                    { label: '+ Bullets', snippet: '- Key insight one\n- Key insight two' },
-                    { label: '+ Quote', snippet: '> Executive callout or data point.' },
-                  ].map((btn) => (
-                    <button
-                      key={btn.label}
-                      type="button"
-                      onClick={() => insertSnippet(btn.snippet)}
-                      className="rounded-md border border-[#011F4B]/15 bg-[#F7F8FA] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
-                    >
-                      {btn.label}
-                    </button>
-                  ))}
+                <div className="inline-flex rounded-lg border border-[#011F4B]/12 bg-[#F7F8FA] p-0.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setEditorMode('write')}
+                    className={`rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                      editorMode === 'write'
+                        ? 'bg-[#011F4B] text-white'
+                        : 'text-[#011F4B]/65 hover:text-[#011F4B]'
+                    }`}
+                  >
+                    Write
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditorMode('preview')}
+                    className={`rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                      editorMode === 'preview'
+                        ? 'bg-[#011F4B] text-white'
+                        : 'text-[#011F4B]/65 hover:text-[#011F4B]'
+                    }`}
+                  >
+                    Visual Preview
+                  </button>
                 </div>
               </div>
-              <textarea
-                rows={10}
-                value={bodyText}
-                onChange={(e) => setBodyText(e.target.value)}
-                placeholder={`Write your full article here. Separate paragraphs with a blank line.\n\n## Why Structure Matters\n\nUse ## for H2 headings and ### for H3 subheadings to auto-generate a Table of Contents.`}
-                className="w-full rounded-lg border border-[#011F4B]/15 px-3.5 py-2.5 text-sm leading-relaxed font-sans"
-              />
+
+              {editorMode === 'write' ? (
+                <div className="overflow-hidden rounded-xl border border-[#011F4B]/15 bg-white">
+                  {/* Formatting Toolbar */}
+                  <div className="flex flex-wrap items-center gap-1 border-b border-[#011F4B]/10 bg-[#F7F8FA] px-2.5 py-2">
+                    {[
+                      { label: 'H1', title: 'Heading 1 (use sparingly — Title is already H1)', fn: () => applyHeadingPrefix('# ', 'Main Heading') },
+                      { label: 'H2', title: 'Heading 2 (Main Section)', fn: () => applyHeadingPrefix('## ', 'Section Heading') },
+                      { label: 'H3', title: 'Heading 3 (Sub-section)', fn: () => applyHeadingPrefix('### ', 'Subheading') },
+                      { label: 'H4', title: 'Heading 4 (Minor label)', fn: () => applyHeadingPrefix('#### ', 'Minor Heading') },
+                    ].map((h) => (
+                      <button
+                        key={h.label}
+                        type="button"
+                        title={h.title}
+                        onClick={h.fn}
+                        className="rounded-md border border-[#011F4B]/12 bg-white px-2 py-1 font-mono text-[11px] font-bold text-[#011F4B] hover:border-[#06C1A6] hover:bg-[#06C1A6]/10 cursor-pointer"
+                      >
+                        {h.label}
+                      </button>
+                    ))}
+
+                    <span className="mx-1 h-4 w-px bg-[#011F4B]/15" />
+
+                    <button
+                      type="button"
+                      title="Bold (**text**)"
+                      onClick={() => wrapSelection('**', '**', 'bold text')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Bold className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Italic (*text*)"
+                      onClick={() => wrapSelection('*', '*', 'italic text')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Italic className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Underline (__text__)"
+                      onClick={() => wrapSelection('__', '__', 'underlined text')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Underline className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Insert Link ([text](https://...))"
+                      onClick={() => wrapSelection('[', '](https://veralica.vercel.app)', 'anchor text')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                    </button>
+
+                    <span className="mx-1 h-4 w-px bg-[#011F4B]/15" />
+
+                    <button
+                      type="button"
+                      title="Bullet List"
+                      onClick={() => applyHeadingPrefix('- ', 'Key point one\n- Key point two')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <List className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Numbered List"
+                      onClick={() => applyHeadingPrefix('1. ', 'First step\n2. Second step')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <ListOrdered className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Quote / Callout"
+                      onClick={() => applyHeadingPrefix('> ', 'Key insight or executive quote.')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Quote className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Horizontal Divider"
+                      onClick={() => applyHeadingPrefix('---', '')}
+                      className="rounded-md border border-[#011F4B]/12 bg-white p-1.5 text-[#011F4B] hover:border-[#06C1A6] cursor-pointer"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <textarea
+                    ref={textareaRef}
+                    rows={12}
+                    value={bodyText}
+                    onChange={(e) => setBodyText(e.target.value)}
+                    placeholder={`Write your full article here. Separate paragraphs with a blank line.\n\n## Why Structure Matters\n\nUse **bold**, *italic*, __underline__, and [links](https://...) directly, or highlight text and click the toolbar buttons above.`}
+                    className="w-full px-4 py-3 text-sm leading-relaxed font-sans focus:outline-none"
+                  />
+                </div>
+              ) : (
+                <div className="min-h-[280px] max-h-[520px] overflow-y-auto rounded-xl border border-[#011F4B]/15 bg-white p-6 space-y-4">
+                  <h1 className="font-display text-2xl font-extrabold text-[#011F4B]">
+                    {title || 'Untitled Blog Post'}
+                  </h1>
+                  {parsedBody.length === 0 ? (
+                    <p className="text-sm text-[#011F4B]/45 italic">
+                      Start writing in the Write tab to preview your formatted WordPress-style article here.
+                    </p>
+                  ) : (
+                    parsedBody.map((block, i) => renderRichBlogBlock(block, i))
+                  )}
+                </div>
+              )}
             </div>
 
             <div>
@@ -761,36 +927,156 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
           </div>
 
           <div className="rounded-2xl border border-[#011F4B]/10 bg-white p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-[#011F4B]">
-                Google SEO &amp; E-E-A-T Score
-              </h3>
-              <span
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${scoreTone}`}
+            {/* Yoast-Style Tab Switcher: SEO | Readability | Structure Outline */}
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F7F8FA] p-1 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setSidebarTab('seo')}
+                className={`rounded-lg py-1.5 transition-colors cursor-pointer ${
+                  sidebarTab === 'seo'
+                    ? 'bg-[#011F4B] text-white'
+                    : 'text-[#011F4B]/65 hover:text-[#011F4B]'
+                }`}
               >
-                {seoEval.score} / 100
-              </span>
+                SEO ({seoEval.score})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarTab('readability')}
+                className={`rounded-lg py-1.5 transition-colors cursor-pointer ${
+                  sidebarTab === 'readability'
+                    ? 'bg-[#011F4B] text-white'
+                    : 'text-[#011F4B]/65 hover:text-[#011F4B]'
+                }`}
+              >
+                Read ({readability.score})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarTab('outline')}
+                className={`rounded-lg py-1.5 transition-colors cursor-pointer ${
+                  sidebarTab === 'outline'
+                    ? 'bg-[#011F4B] text-white'
+                    : 'text-[#011F4B]/65 hover:text-[#011F4B]'
+                }`}
+              >
+                H1-H3 ({outlineHeadings.length + 1})
+              </button>
             </div>
 
-            <div className="space-y-2.5">
-              {seoEval.checks.map((c) => (
-                <div key={c.id} className="flex items-start gap-2 text-xs">
-                  {c.status === 'pass' ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle
-                      className={`h-4 w-4 shrink-0 mt-0.5 ${
-                        c.status === 'warn' ? 'text-amber-500' : 'text-red-500'
-                      }`}
-                    />
-                  )}
-                  <div>
-                    <p className="font-semibold text-[#011F4B]">{c.label}</p>
-                    <p className="text-[11px] text-[#011F4B]/60 leading-snug">{c.detail}</p>
+            {sidebarTab === 'seo' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-sm font-bold text-[#011F4B]">
+                    Google SEO &amp; E-E-A-T
+                  </h3>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${scoreTone}`}
+                  >
+                    {seoEval.score} / 100
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {seoEval.checks.map((c) => (
+                    <div key={c.id} className="flex items-start gap-2 text-xs">
+                      {c.status === 'pass' ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertCircle
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            c.status === 'warn' ? 'text-amber-500' : 'text-red-500'
+                          }`}
+                        />
+                      )}
+                      <div>
+                        <p className="font-semibold text-[#011F4B]">{c.label}</p>
+                        <p className="text-[11px] text-[#011F4B]/60 leading-snug">{c.detail}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sidebarTab === 'readability' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-sm font-bold text-[#011F4B]">
+                    Readability Analysis
+                  </h3>
+                  <span className="rounded-full border border-[#06C1A6]/40 bg-[#06C1A6]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-[#025682]">
+                    {readability.gradeLabel}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <div className="rounded-lg bg-[#F7F8FA] p-2.5">
+                    <p className="font-mono text-[10px] uppercase text-[#011F4B]/50">Avg Sentence</p>
+                    <p className="font-display text-sm font-bold text-[#011F4B]">
+                      {readability.avgSentenceWords} words
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-[#F7F8FA] p-2.5">
+                    <p className="font-mono text-[10px] uppercase text-[#011F4B]/50">Subheadings</p>
+                    <p className="font-display text-sm font-bold text-[#011F4B]">
+                      {readability.headingCount} sections
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
+                <div className="space-y-2.5">
+                  {readability.checks.map((c) => (
+                    <div key={c.id} className="flex items-start gap-2 text-xs">
+                      {c.status === 'pass' ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertCircle
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            c.status === 'warn' ? 'text-amber-500' : 'text-red-500'
+                          }`}
+                        />
+                      )}
+                      <div>
+                        <p className="font-semibold text-[#011F4B]">{c.label}</p>
+                        <p className="text-[11px] text-[#011F4B]/60 leading-snug">{c.detail}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sidebarTab === 'outline' && (
+              <div className="space-y-2.5">
+                <h3 className="font-display text-sm font-bold text-[#011F4B]">
+                  Document Heading Structure
+                </h3>
+                <div className="space-y-1.5 max-h-72 overflow-y-auto text-xs">
+                  <div className="flex items-start gap-2 rounded-lg bg-[#011F4B]/6 px-2.5 py-1.5">
+                    <span className="font-mono text-[10px] font-bold text-[#025682] shrink-0">H1</span>
+                    <span className="font-semibold text-[#011F4B] truncate">
+                      {title || 'Article Headline'}
+                    </span>
+                  </div>
+                  {outlineHeadings.length === 0 ? (
+                    <p className="text-[11px] text-[#011F4B]/55 py-2">
+                      Add H2 / H3 headings using the toolbar to build a clean Google-friendly outline.
+                    </p>
+                  ) : (
+                    outlineHeadings.map((h, i) => (
+                      <div
+                        key={`${h.id}-${i}`}
+                        style={{ paddingLeft: `${(h.level - 1) * 10}px` }}
+                        className="flex items-start gap-2 py-1"
+                      >
+                        <span className="font-mono text-[10px] font-bold text-[#06C1A6] shrink-0">
+                          H{h.level}
+                        </span>
+                        <span className="text-[#011F4B]/80 truncate">{h.text}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </form>

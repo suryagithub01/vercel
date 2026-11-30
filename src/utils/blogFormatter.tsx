@@ -93,9 +93,27 @@ function detectBlockHeading(trimmed: string): { level: 1 | 2 | 3 | 4; text: stri
   return null;
 }
 
+const PLACEHOLDER_BLOCKS = new Set([
+  '## section heading',
+  '### subheading',
+  '# main heading',
+  '#### minor heading',
+  '- key insight one\n- key insight two',
+  '- key point one\n- key point two',
+  '1. first step\n2. second step',
+  '> executive callout or data point.',
+  '> key insight or executive quote.',
+]);
+
+export function isPlaceholderBlock(block: string): boolean {
+  const normalized = block.trim().toLowerCase().replace(/\r\n/g, '\n');
+  return PLACEHOLDER_BLOCKS.has(normalized);
+}
+
 export function extractRichHeadings(body: string[]): ParsedHeading[] {
   const out: ParsedHeading[] = [];
   for (const raw of body) {
+    if (isPlaceholderBlock(raw)) continue;
     const trimmed = raw.trim();
     const h = detectBlockHeading(trimmed);
     if (h && h.text) {
@@ -106,6 +124,7 @@ export function extractRichHeadings(body: string[]): ParsedHeading[] {
 }
 
 export function renderRichBlogBlock(block: string, idx: number): React.ReactNode {
+  if (isPlaceholderBlock(block)) return null;
   const trimmed = block.trim();
   if (!trimmed) return null;
 

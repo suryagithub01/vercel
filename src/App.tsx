@@ -1,4 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Toaster, toast } from 'sonner';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
@@ -6,6 +8,7 @@ import { CookieBanner } from './components/CookieBanner';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { LegalModal } from './components/LegalModal';
 import { InsightReaderModal } from './components/InsightReaderModal';
+import { ScrollProgressBar } from './components/ui/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { InsightArticle } from './data/siteData';
 import { LOCATIONS } from './data/locationsData';
@@ -205,6 +208,9 @@ export const App: React.FC = () => {
         saveCmsState(next);
         return next;
       });
+      toast.success('Advisory brief received', {
+        description: `A senior Veralica partner will reach out to ${payload.email} within 24 hours.`,
+      });
     },
     [],
   );
@@ -282,16 +288,18 @@ export const App: React.FC = () => {
   const renderPage = () => {
     if (path.startsWith('/locations/')) {
       const regionSlug = path.slice('/locations/'.length);
-      const matchedLoc = LOCATIONS.find((l) => l.slug === regionSlug);
-      if (matchedLoc) {
-        return (
-          <LocationPage
-            location={matchedLoc}
-            services={cms.services}
-            onNavigate={navigate}
-            onOpenContact={openContact}
-          />
-        );
+      if (regionSlug !== 'india') {
+        const matchedLoc = LOCATIONS.find((l) => l.slug === regionSlug);
+        if (matchedLoc) {
+          return (
+            <LocationPage
+              location={matchedLoc}
+              services={cms.services}
+              onNavigate={navigate}
+              onOpenContact={openContact}
+            />
+          );
+        }
       }
     }
 
@@ -376,64 +384,68 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#0F172A]">
-      {routePulseKey > 0 && (
-        <div
-          key={routePulseKey}
-          aria-hidden="true"
-          className="fixed top-0 inset-x-0 z-50 h-[2.5px] bg-gradient-to-r from-[#011F4B] via-[#06C1A6] to-[#2AE8C8] animate-route-bar pointer-events-none"
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <ScrollProgressBar />
+        {routePulseKey > 0 && (
+          <div
+            key={routePulseKey}
+            aria-hidden="true"
+            className="fixed top-0 inset-x-0 z-50 h-[2.5px] bg-gradient-to-r from-[#011F4B] via-[#06C1A6] to-[#2AE8C8] animate-route-bar pointer-events-none"
+          />
+        )}
+
+        <Navbar
+          currentPath={path}
+          onNavigate={navigate}
+          onOpenContact={openContact}
         />
-      )}
 
-      <Navbar
-        currentPath={path}
-        onNavigate={navigate}
-        onOpenContact={openContact}
-      />
+        <main className="flex-1">
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center text-xs font-mono uppercase tracking-[0.16em] text-[#011F4B]/50">
+                Loading...
+              </div>
+            }
+          >
+            {renderPage()}
+          </Suspense>
+        </main>
 
-      <main className="flex-1">
-        <Suspense
-          fallback={
-            <div className="min-h-[60vh] flex items-center justify-center text-xs font-mono uppercase tracking-[0.16em] text-[#011F4B]/50">
-              Loading...
-            </div>
-          }
-        >
-          {renderPage()}
-        </Suspense>
-      </main>
+        <Footer
+          settings={cms.settings}
+          services={cms.services}
+          onNavigate={navigate}
+          onOpenContact={openContact}
+          onOpenLegal={(type) => setLegalModal(type)}
+        />
 
-      <Footer
-        settings={cms.settings}
-        services={cms.services}
-        onNavigate={navigate}
-        onOpenContact={openContact}
-        onOpenLegal={(type) => setLegalModal(type)}
-      />
+        <ConsultationModal
+          open={contactOpen}
+          presetService={presetService}
+          bookingUrl={cms.settings.bookingUrl}
+          onClose={() => setContactOpen(false)}
+          onSubmitInquiry={handleSubmitInquiry}
+        />
 
-      <ConsultationModal
-        open={contactOpen}
-        presetService={presetService}
-        bookingUrl={cms.settings.bookingUrl}
-        onClose={() => setContactOpen(false)}
-        onSubmitInquiry={handleSubmitInquiry}
-      />
+        <InsightReaderModal
+          article={activeInsight}
+          onClose={() => setActiveInsight(null)}
+          onOpenContact={openContact}
+        />
 
-      <InsightReaderModal
-        article={activeInsight}
-        onClose={() => setActiveInsight(null)}
-        onOpenContact={openContact}
-      />
+        <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
 
-      <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+        <WhatsAppWidget
+          phoneNumber={cms.settings.whatsappNumber}
+          defaultMessage={cms.settings.whatsappMessage}
+        />
 
-      <WhatsAppWidget
-        phoneNumber={cms.settings.whatsappNumber}
-        defaultMessage={cms.settings.whatsappMessage}
-      />
-
-      <CookieBanner />
-    </div>
+        <CookieBanner />
+        <Toaster position="bottom-right" richColors closeButton />
+      </div>
+    </MotionConfig>
   );
 };
 

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Calendar, CheckCircle2, Globe, Send, X } from 'lucide-react';
 import { BUDGET_OPTIONS, SERVICES } from '../data/siteData';
 import { InquiryRecord, sanitizeUrl } from '../store/cmsStore';
+import { EASE_EDITORIAL } from './ui/MotionPrimitives';
 
 interface ConsultationModalProps {
   open: boolean;
@@ -70,8 +72,6 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
@@ -125,16 +125,28 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#011F4B]/65 backdrop-blur-sm p-3 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="consultation-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) resetAndClose();
-      }}
-    >
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#011F4B]/12 bg-white shadow-2xl animate-page-in">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#020C1F]/75 backdrop-blur-md p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="consultation-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) resetAndClose();
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-[#011F4B]/12 bg-white shadow-[0_32px_80px_-20px_rgba(1,31,75,0.45)]"
+          >
         {/* Sticky Modal Header */}
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#011F4B]/8 bg-white/95 backdrop-blur-sm px-6 py-5">
           <div>
@@ -380,7 +392,9 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
             </form>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

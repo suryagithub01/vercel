@@ -208,23 +208,27 @@ export const LocationPage: React.FC<LocationPageProps> = ({
               </h2>
             </div>
             <div className="flex flex-wrap gap-2">
-              {LOCATIONS.map((loc) => (
-                <a
-                  key={loc.slug}
-                  href={`/locations/${loc.slug}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/locations/${loc.slug}`);
-                  }}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
-                    loc.slug === location.slug
-                      ? 'bg-[#06C1A6] text-[#011F4B]'
-                      : 'border border-white/20 text-white/85 hover:bg-white/10'
-                  }`}
-                >
-                  {loc.shortLabel}
-                </a>
-              ))}
+              {LOCATIONS.map((loc) => {
+                const targetPath = loc.slug === 'india' ? '/' : `/locations/${loc.slug}`;
+                const label = loc.slug === 'india' ? 'India (HQ)' : loc.shortLabel;
+                return (
+                  <a
+                    key={loc.slug}
+                    href={targetPath}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(targetPath);
+                    }}
+                    className={`rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+                      loc.slug === location.slug
+                        ? 'bg-[#06C1A6] text-[#011F4B]'
+                        : 'border border-white/20 text-white/85 hover:bg-white/10'
+                    }`}
+                  >
+                    {label}
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
